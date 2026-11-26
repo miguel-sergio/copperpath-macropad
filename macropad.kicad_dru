@@ -1,35 +1,46 @@
 (version 1)
 # Copperpath PCB: JLCPCB manufacturing limits (standard process, 1 oz copper).
-# Source: jlcpcb.com/capabilities (checked 2026-11). Board Setup > Constraints
+# Source: jlcpcb.com/capabilities/pcb-capabilities (checked 2026-11-26). Board Setup > Constraints
 # holds the global minimums. These rules add the cases that need a condition.
 
+# JLCPCB: 0.28 mm minimum, 0.35 mm recommended.
 (rule "PTH hole to track"
 	(condition "A.isPlated() && B.Type == 'Track' && A.Net != B.Net")
-	(constraint hole_clearance (min 0.33mm)))
+	(constraint hole_clearance (min 0.35mm)))
 
 (rule "NPTH hole to track"
 	(condition "!A.isPlated() && B.Type == 'Track'")
-	(constraint hole_clearance (min 0.254mm)))
+	(constraint hole_clearance (min 0.2mm)))
 
 (rule "Pad to track"
 	(condition "A.Type == 'Pad' && B.Type == 'Track' && A.Net != B.Net")
 	(constraint clearance (min 0.2mm)))
 
-(rule "Hole to hole, different nets"
-	(condition "A.Net != B.Net")
-	(constraint hole_to_hole (min 0.5mm)))
+# JLCPCB: 0.15 mm between pads of different nets (Constraints allows 0.127 mm).
+(rule "Pad to pad"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Net != B.Net")
+	(constraint clearance (min 0.15mm)))
+
+# JLCPCB: 0.45 mm between plated pad holes (vias: 0.2 mm, covered by Constraints).
+# The small holes around the M2 mounting holes (H1 to H4) work as vias, so they are left out.
+(rule "Pad hole to pad hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.isPlated() && B.isPlated() && !A.memberOfFootprint('H*') && !B.memberOfFootprint('H*')")
+	(constraint hole_to_hole (min 0.45mm)))
 
 (rule "NPTH minimum diameter"
 	(condition "!A.isPlated()")
 	(constraint hole_size (min 0.5mm)))
 
+# JLCPCB: 0.5 mm minimum, at least 1 mm from the hole to the board edge.
 (rule "Castellated hole minimum diameter"
 	(condition "A.Type == 'Pad' && A.Fabrication_Property == 'Castellated pad'")
-	(constraint hole_size (min 0.6mm)))
+	(constraint hole_size (min 0.5mm)))
 
+# JLCPCB, 2 layers and 1 oz: 0.18 mm absolute minimum, 0.25 mm recommended.
+# The via ring of the M2 mounting holes follows the via rules (Constraints).
 (rule "PTH pad annular ring"
-	(condition "A.Type == 'Pad' && A.isPlated()")
-	(constraint annular_width (min 0.13mm)))
+	(condition "A.Type == 'Pad' && A.isPlated() && !A.memberOfFootprint('H*')")
+	(constraint annular_width (min 0.2mm)))
 
 (rule "Silkscreen text"
 	(layer "?.Silkscreen")

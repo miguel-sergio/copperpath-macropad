@@ -115,7 +115,7 @@ SW1 and SW2 are the BOOT and RESET buttons, so the keys start at SW3.
 |---|---|
 | `macropad.kicad_pro`, `.kicad_sch`, `.kicad_pcb` | KiCad 10 project |
 | `macropad.pdf` | Schematic in PDF |
-| `macropad.kicad_dru` | Extra design rules for JLCPCB |
+| `macropad.kicad_dru` | Extra design rules with the JLCPCB limits (checked in November 2026) |
 | `parts/` | Project library (hot-swap socket footprint and 3D models) |
 | `production/` | Gerbers (`macropad.zip`), `bom.csv` and `positions.csv` for JLCPCB |
 | `images/` | 3D renders |
@@ -127,6 +127,8 @@ SW1 and SW2 are the BOOT and RESET buttons, so the keys start at SW3.
 3. Upload `production/bom.csv` and `production/positions.csv`.
 4. Check the placement preview carefully: pin 1 of the RP2040, the LEDs, the USB-C connector, the SOT-23 parts and the hot-swap sockets (each one must sit over its two pads).
 5. Solder the EC11 encoder by hand. It is not in the BOM.
+
+The production files come from the [Fabrication Toolkit](https://github.com/bennymeg/Fabrication-Toolkit) plugin. Each hot-swap socket is part of a switch footprint on the top side, so SW3 to SW11 have three extra fields (`FT Layer Override`, `FT Position Offset` and `FT Rotation Offset`). They move each socket to the bottom side in `positions.csv`, centered between its two pads. Keep them if you change the footprint and generate the files again.
 
 ## What else you need
 
